@@ -68,3 +68,22 @@ themeToggle.addEventListener('click', () => {
 
     applyTheme();
 });
+
+// Scroll animation
+const sections = document.querySelectorAll('main section:not(#hero)');
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.2
+});
+
+sections.forEach((section) => {
+    section.classList.add('reveal');
+    observer.observe(section);
+});
