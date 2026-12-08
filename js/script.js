@@ -46,3 +46,25 @@ scrollTopButton.addEventListener('click', () => {
         behavior: 'smooth'
     });
 });
+
+// Dark mode
+const themeToggle = document.querySelector('#theme-toggle');
+const root = document.documentElement;
+
+let currentTheme = localStorage.getItem('theme') || 'light';
+
+const applyTheme = () => {
+    root.setAttribute('data-theme', currentTheme);
+
+    themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+
+    localStorage.setItem('theme', currentTheme);
+};
+
+applyTheme();
+
+themeToggle.addEventListener('click', () => {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+    applyTheme();
+});
