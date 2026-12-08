@@ -20,3 +20,29 @@ navLinks.forEach((link) => {
         menuToggle.textContent = '☰';
     });
 });
+
+// Scroll interaction
+const header = document.querySelector('#header');
+const scrollTopButton = document.querySelector('#scroll-top');
+
+window.addEventListener('scroll', () => {
+    if (window.scrollY >= 60) {
+        header.classList.add('scrolled');
+    } else {
+        header.classList.remove('scrolled');
+    }
+
+    if (window.scrollY >= 300) {
+        scrollTopButton.classList.add('active');
+    } else {
+        scrollTopButton.classList.remove('active');
+    }
+});
+
+// Scroll to top
+scrollTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
