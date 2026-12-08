@@ -131,3 +131,57 @@ contactForm.addEventListener('submit', (event) => {
         contactForm.reset();
     }
 });
+
+// GitHub API
+const githubUsername = 'jbfc1028-glitch';
+const projectList = document.querySelector('#project-list');
+
+const loadProjects = async () => {
+    projectList.textContent = '프로젝트를 불러오는 중...';
+
+    try {
+        const response = await fetch(
+            `https://api.github.com/users/${githubUsername}/repos?sort=updated`
+        );
+
+        if (!response.ok) {
+            throw new Error('프로젝트를 불러오지 못했습니다.');
+        }
+
+        const repos = await response.json();
+
+        if (repos.length === 0) {
+            projectList.textContent = '등록된 프로젝트가 없습니다.';
+            return;
+        }
+
+        projectList.innerHTML = repos.map((repo) => {
+            const { name, description, language, html_url } = repo;
+
+            return `
+                <article class="project-card">
+                    <h3>${name}</h3>
+                    <p>${description || '프로젝트 설명이 없습니다.'}</p>
+                    <p>사용 언어: ${language || '미등록'}</p>
+                    <a href="${html_url}" target="_blank"
+                        rel="noopener noreferrer">
+                        View on GitHub
+                    </a>
+                </article>
+            `;
+        }).join('');
+
+    } catch (error) {
+        projectList.innerHTML = `
+            <p>프로젝트를 불러오지 못했습니다.</p>
+            <button id="retry-button" class="btn">
+                다시 시도
+            </button>
+        `;
+
+        document.querySelector('#retry-button')
+            .addEventListener('click', loadProjects);
+    }
+};
+
+loadProjects();
