@@ -87,3 +87,47 @@ sections.forEach((section) => {
     section.classList.add('reveal');
     observer.observe(section);
 });
+
+// Contact form validation
+const contactForm = document.querySelector('#contact-form');
+const nameInput = document.querySelector('#name');
+const emailInput = document.querySelector('#email');
+const messageInput = document.querySelector('#message');
+const formResult = document.querySelector('#form-result');
+
+contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    let isValid = true;
+
+    document.querySelectorAll('.error-message').forEach((error) => {
+        error.textContent = '';
+    });
+
+    formResult.textContent = '';
+
+    if (nameInput.value.trim() === '') {
+        document.querySelector('#name-error').textContent =
+            '이름을 입력해주세요.';
+        isValid = false;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(emailInput.value.trim())) {
+        document.querySelector('#email-error').textContent =
+            '올바른 이메일을 입력해주세요.';
+        isValid = false;
+    }
+
+    if (messageInput.value.trim() === '') {
+        document.querySelector('#message-error').textContent =
+            '문의 내용을 입력해주세요.';
+        isValid = false;
+    }
+
+    if (isValid) {
+        formResult.textContent = '문의가 정상적으로 접수되었습니다!';
+        contactForm.reset();
+    }
+});
