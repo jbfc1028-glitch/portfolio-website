@@ -1,4 +1,10 @@
-
+const STATE = {
+    theme: localStorage.getItem('theme') || 'light',
+    projects: [],
+    loading: false,
+    error: null,
+    selectedLanguage: 'all'
+};
 // Hamburger menu
 const menuToggle = document.querySelector('#menu-toggle');
 const navMenu = document.querySelector('#nav-menu');
@@ -51,21 +57,16 @@ scrollTopButton.addEventListener('click', () => {
 const themeToggle = document.querySelector('#theme-toggle');
 const root = document.documentElement;
 
-let currentTheme = localStorage.getItem('theme') || 'light';
-
 const applyTheme = () => {
-    root.setAttribute('data-theme', currentTheme);
-
-    themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
-
-    localStorage.setItem('theme', currentTheme);
+    root.setAttribute('data-theme', STATE.theme);
+    themeToggle.textContent = STATE.theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', STATE.theme);
 };
 
 applyTheme();
 
 themeToggle.addEventListener('click', () => {
-    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-
+    STATE.theme = STATE.theme === 'light' ? 'dark' : 'light';
     applyTheme();
 });
 
@@ -137,14 +138,27 @@ const githubUsername = 'jbfc1028-glitch';
 const projectList = document.querySelector('#project-list');
 const languageFilter = document.querySelector('#language-filter');
 
-let allRepos = [];
-
 const renderProjects = () => {
-    const selectedLanguage = languageFilter.value;
+    languageFilter.disabled = STATE.loading || STATE.error !== null;
 
-    const filteredRepos = allRepos.filter((repo) => {
-        return selectedLanguage === 'all' ||
-            repo.language === selectedLanguage;
+    if (STATE.loading) {
+        projectList.textContent = '프로젝트를 불러오는 중...';
+        return;
+    }
+
+    if (STATE.error) {
+        projectList.innerHTML = `
+            <p>${STATE.error}</p>
+            <button id="retry-button" class="btn">
+                다시 시도
+            </button>
+        `;
+        return;
+    }
+
+    const filteredRepos = STATE.projects.filter((repo) => {
+        return STATE.selectedLanguage === 'all' ||
+            repo.language === STATE.selectedLanguage;
     });
 
     if (filteredRepos.length === 0) {
@@ -170,8 +184,10 @@ const renderProjects = () => {
 };
 
 const loadProjects = async () => {
-    projectList.textContent = '프로젝트를 불러오는 중...';
-    languageFilter.disabled = true;
+    STATE.loading = true;
+    STATE.error = null;
+
+    renderProjects();
 
     try {
         const response = await fetch(
@@ -182,12 +198,13 @@ const loadProjects = async () => {
             throw new Error('프로젝트를 불러오지 못했습니다.');
         }
 
-        const repos = await response.json();
-        allRepos = repos;
+        STATE.projects = await response.json();
 
         const languages = [...new Set(
-            allRepos.map((repo) => repo.language).filter(Boolean)
+            STATE.projects.map((repo) => repo.language).filter(Boolean)
         )];
+
+        STATE.selectedLanguage = 'all';
 
         languageFilter.innerHTML = '<option value="all">전체</option>';
 
@@ -198,22 +215,25 @@ const loadProjects = async () => {
             languageFilter.appendChild(option);
         });
 
-        renderProjects();
-        languageFilter.disabled = false;
-
     } catch (error) {
-        projectList.innerHTML = `
-            <p>프로젝트를 불러오지 못했습니다.</p>
-            <button id="retry-button" class="btn">
-                다시 시도
-            </button>
-        `;
+        STATE.error = '프로젝트를 불러오지 못했습니다.';
+        STATE.projects = [];
 
-        document.querySelector('#retry-button')
-            .addEventListener('click', loadProjects);
+    } finally {
+        STATE.loading = false;
+        renderProjects();
     }
 };
 
-languageFilter.addEventListener('change', renderProjects);
+languageFilter.addEventListener('change', () => {
+    STATE.selectedLanguage = languageFilter.value;
+    renderProjects();
+});
+
+projectList.addEventListener('click', (event) => {
+    if (event.target.closest('#retry-button')) {
+        loadProjects();
+    }
+});
 
 loadProjects();
