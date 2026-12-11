@@ -95,6 +95,28 @@ const nameInput = document.querySelector('#name');
 const emailInput = document.querySelector('#email');
 const messageInput = document.querySelector('#message');
 const formResult = document.querySelector('#form-result');
+contactForm.addEventListener('input', (event) => {
+    const field = event.target;
+
+    if (field === nameInput) {
+        document.querySelector('#name-error').textContent =
+            field.value.trim() === '' ? '이름을 입력해주세요.' : '';
+    }
+
+    if (field === emailInput) {
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        document.querySelector('#email-error').textContent =
+            emailPattern.test(field.value.trim()) ? '' : '올바른 이메일을 입력해주세요.';
+    }
+
+    if (field === messageInput) {
+        document.querySelector('#message-error').textContent =
+            field.value.trim() === '' ? '문의 내용을 입력해주세요.' : '';
+    }
+
+    formResult.textContent = '';
+});
 
 contactForm.addEventListener('submit', (event) => {
     event.preventDefault();
