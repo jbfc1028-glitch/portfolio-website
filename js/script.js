@@ -135,9 +135,43 @@ contactForm.addEventListener('submit', (event) => {
 // GitHub API
 const githubUsername = 'jbfc1028-glitch';
 const projectList = document.querySelector('#project-list');
+const languageFilter = document.querySelector('#language-filter');
+
+let allRepos = [];
+
+const renderProjects = () => {
+    const selectedLanguage = languageFilter.value;
+
+    const filteredRepos = allRepos.filter((repo) => {
+        return selectedLanguage === 'all' ||
+            repo.language === selectedLanguage;
+    });
+
+    if (filteredRepos.length === 0) {
+        projectList.textContent = '등록된 프로젝트가 없습니다.';
+        return;
+    }
+
+    projectList.innerHTML = filteredRepos.map((repo) => {
+        const { name, description, language, html_url } = repo;
+
+        return `
+            <article class="project-card">
+                <h3>${name}</h3>
+                <p>${description || '프로젝트 설명이 없습니다.'}</p>
+                <p>사용 언어: ${language || '미등록'}</p>
+                <a href="${html_url}" target="_blank"
+                    rel="noopener noreferrer">
+                    View on GitHub
+                </a>
+            </article>
+        `;
+    }).join('');
+};
 
 const loadProjects = async () => {
     projectList.textContent = '프로젝트를 불러오는 중...';
+    languageFilter.disabled = true;
 
     try {
         const response = await fetch(
@@ -149,27 +183,23 @@ const loadProjects = async () => {
         }
 
         const repos = await response.json();
+        allRepos = repos;
 
-        if (repos.length === 0) {
-            projectList.textContent = '등록된 프로젝트가 없습니다.';
-            return;
-        }
+        const languages = [...new Set(
+            allRepos.map((repo) => repo.language).filter(Boolean)
+        )];
 
-        projectList.innerHTML = repos.map((repo) => {
-            const { name, description, language, html_url } = repo;
+        languageFilter.innerHTML = '<option value="all">전체</option>';
 
-            return `
-                <article class="project-card">
-                    <h3>${name}</h3>
-                    <p>${description || '프로젝트 설명이 없습니다.'}</p>
-                    <p>사용 언어: ${language || '미등록'}</p>
-                    <a href="${html_url}" target="_blank"
-                        rel="noopener noreferrer">
-                        View on GitHub
-                    </a>
-                </article>
-            `;
-        }).join('');
+        languages.forEach((language) => {
+            const option = document.createElement('option');
+            option.value = language;
+            option.textContent = language;
+            languageFilter.appendChild(option);
+        });
+
+        renderProjects();
+        languageFilter.disabled = false;
 
     } catch (error) {
         projectList.innerHTML = `
@@ -183,5 +213,7 @@ const loadProjects = async () => {
             .addEventListener('click', loadProjects);
     }
 };
+
+languageFilter.addEventListener('change', renderProjects);
 
 loadProjects();
