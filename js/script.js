@@ -11,14 +11,14 @@ menuToggle.addEventListener('click', () => {
 });
 
 // Close menu when a link is clicked
-const navLinks = document.querySelectorAll('.nav-menu a');
+navMenu.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
 
-navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.textContent = '☰';
-    });
+    if (!link) return;
+
+    navMenu.classList.remove('active');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.textContent = '☰';
 });
 
 // Scroll interaction
